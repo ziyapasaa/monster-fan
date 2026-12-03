@@ -1,7 +1,8 @@
 # MonsterFan
 [English](README_en.md)
 
-<img width="593" height="764" alt="image" src="https://github.com/user-attachments/assets/e7af3665-e910-414a-bb6c-83d90e76d3dd" />
+<img width="653" height="757" alt="image" src="https://github.com/user-attachments/assets/a217ffa0-1507-4551-a791-d753e853be63" />
+<img width="648" height="768" alt="image" src="https://github.com/user-attachments/assets/3dffc75b-686a-400e-ad8f-f6b56aa9e755" />
 
 
 
