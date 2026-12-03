@@ -1,4 +1,5 @@
 # MonsterFan
+[English](README_en.md)
 
 CachyOS / Arch Linux üzerinde **Monster Abra A5 V13.4** ve aynı **TongFang (Uniwill)** kasayı kullanan laptoplar için yazdığım hafif PyQt6 fan kontrol uygulaması.
 
