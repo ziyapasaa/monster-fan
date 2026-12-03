@@ -149,6 +149,98 @@ STEP_SHORT = {
 
 STEP_PCT = {-1: 0, 0: 0, 1: 15, 2: 28, 3: 42, 4: 55, 5: 68, 6: 80, 7: 92, 8: 100}
 
+SILENT_WAKE_TEMP_C = 68   # Tam Sessiz (0x80) modunda bu sıcaklığa çıkarsa fan K2'ye uyanır
+EMERGENCY_TEMP_C = 92     # Bu sıcaklığa ulaşırsa otomatik MAX BOOST (Kademe 8)
+
+I18N = {
+    "tr": {
+        "win_title": "MonsterFan — Abra A5 V13.4 Kontrol",
+        "iface_uw": "Uniwill / TongFang EC Kademeli Kontrol (/dev/tuxedo_io)",
+        "iface_demo": "Demo Modu (Simülasyon)",
+        "iface_err": "Bağlantı Hatası: ",
+        "btn_silent_top": "🔇 Tam Sessiz",
+        "btn_turbo_top": "⚡ MAX %100",
+        "card_cpu": "CPU Sıcaklık & Aktif Fan",
+        "card_gpu": "GPU Sıcaklık & Seviye",
+        "mode_auto": "Otomatik (BIOS)",
+        "mode_manual": "Manuel Kademe",
+        "mode_curve": "Özel Fan Eğrisi",
+        "tab_manual": "Manuel & Profiller",
+        "tab_curve": "Özel Fan Eğrisi",
+        "chk_exit": "Çıkışta BIOS Otomatik moda dön",
+        "guard": f"Koruma: 0% modda ≥{SILENT_WAKE_TEMP_C}°C→K2 | ≥{EMERGENCY_TEMP_C}°C→MAX",
+        "presets": [("🔇 Kapalı", 0), ("Sessiz (K2)", 2), ("Dengeli (K4)", 4), ("Oyun (K6)", 6), ("Turbo (MAX)", 8)],
+        "slider_head": "Fan Kademesi (tıkla veya sürükleyip bırak)",
+        "col_point": "Nokta",
+        "col_temp": "Sıcaklık (°C)",
+        "col_step": "Fan Kademesi (0=Kapalı, 8=MAX)",
+        "spin_prefix": "Kademe ",
+        "btn_curve_on": "Özel Fan Eğrisini Etkinleştir",
+        "tray_show": "Pencereyi Göster",
+        "tray_quit": "Çıkış",
+        "bios_auto": "BIOS Otomatik",
+        "fan_off": "Fan Kapalı (%0)",
+        "approx_pct": "Yaklaşık %{pct}",
+        "step_short_0": "Kapalı",
+        "steps": {
+            -1: "Otomatik (BIOS)",
+            0: "Tam Sessiz (Kapalı)",
+            1: "Kademe 1 — Çok Sessiz",
+            2: "Kademe 2 — Sessiz",
+            3: "Kademe 3 — Düşük-Orta",
+            4: "Kademe 4 — Dengeli",
+            5: "Kademe 5 — Orta-Yüksek",
+            6: "Kademe 6 — Oyun",
+            7: "Kademe 7 — Çok Yüksek",
+            8: "MAX BOOST (%100)",
+        },
+        "lang_btn": "EN",
+    },
+    "en": {
+        "win_title": "MonsterFan — Abra A5 V13.4 Control",
+        "iface_uw": "Uniwill / TongFang EC Stepped Control (/dev/tuxedo_io)",
+        "iface_demo": "Demo Mode (Simulation)",
+        "iface_err": "Connection Error: ",
+        "btn_silent_top": "🔇 Silent Off",
+        "btn_turbo_top": "⚡ MAX 100%",
+        "card_cpu": "CPU Temp & Active Fan",
+        "card_gpu": "GPU Temp & Level",
+        "mode_auto": "Auto (BIOS)",
+        "mode_manual": "Manual Step",
+        "mode_curve": "Custom Fan Curve",
+        "tab_manual": "Manual & Presets",
+        "tab_curve": "Custom Fan Curve",
+        "chk_exit": "Return to BIOS Auto on exit",
+        "guard": f"Guard: 0% wakes ≥{SILENT_WAKE_TEMP_C}°C→K2 | ≥{EMERGENCY_TEMP_C}°C→MAX",
+        "presets": [("🔇 Off", 0), ("Silent (K2)", 2), ("Balanced (K4)", 4), ("Gaming (K6)", 6), ("Turbo (MAX)", 8)],
+        "slider_head": "Fan Step (click or drag & release)",
+        "col_point": "Point",
+        "col_temp": "Temp (°C)",
+        "col_step": "Fan Step (0=Off, 8=MAX)",
+        "spin_prefix": "Step ",
+        "btn_curve_on": "Enable Custom Fan Curve",
+        "tray_show": "Show Window",
+        "tray_quit": "Quit",
+        "bios_auto": "BIOS Auto",
+        "fan_off": "Fan Off (0%)",
+        "approx_pct": "Approx. {pct}%",
+        "step_short_0": "Off",
+        "steps": {
+            -1: "Auto (BIOS)",
+            0: "Silent (Fan Off)",
+            1: "Level 1 — Ultra Quiet",
+            2: "Level 2 — Quiet",
+            3: "Level 3 — Low-Mid",
+            4: "Level 4 — Balanced",
+            5: "Level 5 — Mid-High",
+            6: "Level 6 — Gaming",
+            7: "Level 7 — Very High",
+            8: "MAX BOOST (100%)",
+        },
+        "lang_btn": "TR",
+    },
+}
+
 DEFAULT_CURVE = [
     {"temp": 45, "step": 0},
     {"temp": 55, "step": 2},
@@ -157,8 +249,6 @@ DEFAULT_CURVE = [
     {"temp": 85, "step": 8},
 ]
 
-SILENT_WAKE_TEMP_C = 68   # Tam Sessiz (0x80) modunda bu sıcaklığa çıkarsa fan K2'ye uyanır
-EMERGENCY_TEMP_C = 92     # Bu sıcaklığa ulaşırsa otomatik MAX BOOST (Kademe 8)
 
 
 def ec_mode_to_step(mode_val: int | None) -> int:
@@ -666,6 +756,7 @@ class MonsterFanWindow(QMainWindow):
     def __init__(self, backend: MonsterBackend):
         super().__init__()
         self.backend = backend
+        self.lang = "tr"
         self.mode = "auto"  # "auto" | "manual" | "curve"
         self.manual_step = 2
         self.curve_points = [dict(p) for p in DEFAULT_CURVE]
@@ -682,6 +773,7 @@ class MonsterFanWindow(QMainWindow):
         self._build_ui()
         self._build_tray()
         self._apply_mode_ui()
+        self._apply_language()
 
         self.timer = QTimer(self)
         self.timer.timeout.connect(self._tick)
@@ -693,6 +785,8 @@ class MonsterFanWindow(QMainWindow):
             return
         try:
             data = json.loads(CONFIG_FILE.read_text(encoding="utf-8"))
+            if data.get("lang") in ("tr", "en"):
+                self.lang = data["lang"]
             self.mode = data.get("mode", "auto")
             self.auto_on_exit = data.get("auto_on_exit", True)
             self.manual_step = max(0, min(8, int(data.get("manual_step", 2))))
@@ -706,6 +800,7 @@ class MonsterFanWindow(QMainWindow):
         try:
             CONFIG_DIR.mkdir(parents=True, exist_ok=True)
             payload = {
+                "lang": self.lang,
                 "mode": self.mode,
                 "auto_on_exit": self.auto_on_exit,
                 "manual_step": self.slider_step.value(),
@@ -714,6 +809,67 @@ class MonsterFanWindow(QMainWindow):
             CONFIG_FILE.write_text(json.dumps(payload, indent=2), encoding="utf-8")
         except OSError:
             pass
+
+    def _tr(self, key: str):
+        return I18N[self.lang][key]
+
+    def _step_label(self, step: int) -> str:
+        return I18N[self.lang]["steps"][step]
+
+    def _toggle_lang(self):
+        self.lang = "en" if self.lang == "tr" else "tr"
+        self._apply_language()
+        self._save_config()
+
+    def _apply_language(self):
+        self.setWindowTitle(self._tr("win_title"))
+        iface_text = {
+            "uniwill": self._tr("iface_uw"),
+            "demo": self._tr("iface_demo"),
+        }.get(self.backend.interface, f"{self._tr('iface_err')}{self.backend.error_msg}")
+        self.lbl_status.setText(iface_text)
+        self.btn_lang.setText(self._tr("lang_btn"))
+        self.btn_silent_top.setText(self._tr("btn_silent_top"))
+        self.btn_turbo_top.setText(self._tr("btn_turbo_top"))
+        self.lbl_card_cpu_title.setText(self._tr("card_cpu"))
+        self.lbl_card_gpu_title.setText(self._tr("card_gpu"))
+        self.btn_mode_auto.setText(self._tr("mode_auto"))
+        self.btn_mode_manual.setText(self._tr("mode_manual"))
+        self.btn_mode_curve.setText(self._tr("mode_curve"))
+        self.tabs.setTabText(0, self._tr("tab_manual"))
+        self.tabs.setTabText(1, self._tr("tab_curve"))
+        self.chk_auto_exit.setText(self._tr("chk_exit"))
+        self.lbl_guard.setText(self._tr("guard"))
+
+        for btn, (label, _) in zip(self.preset_buttons, self._tr("presets")):
+            btn.setText(label)
+        self.lbl_slider_head.setText(self._tr("slider_head"))
+        self.lbl_step_val.setText(self._step_label(self.slider_step.value()))
+        self.step_buttons[0].setText(self._tr("step_short_0"))
+
+        self.lbl_col_point.setText(self._tr("col_point"))
+        self.lbl_col_temp.setText(self._tr("col_temp"))
+        self.lbl_col_step.setText(self._tr("col_step"))
+        for _, sp_s in self.curve_spinners:
+            sp_s.setPrefix(self._tr("spin_prefix"))
+        self.btn_curve_activate.setText(self._tr("btn_curve_on"))
+
+        # Tray menu
+        self.act_show.setText(self._tr("tray_show"))
+        self.act_auto.setText(self._tr("mode_auto"))
+        self.act_curve.setText(self._tr("mode_curve"))
+        self.act_quit.setText(self._tr("tray_quit"))
+        tray_steps = {
+            0: self._step_label(0),
+            2: self._step_label(2),
+            4: self._step_label(4),
+            6: self._step_label(6),
+            8: f"⚡ {self._step_label(8)}",
+        }
+        for st, act in self.tray_step_actions.items():
+            act.setText(tray_steps[st])
+
+        self._tick()
 
     def _build_ui(self):
         root = QWidget()
@@ -727,41 +883,42 @@ class MonsterFanWindow(QMainWindow):
         title_box = QVBoxLayout()
         lbl_title = QLabel("MonsterFan")
         lbl_title.setObjectName("Title")
-        iface_text = {
-            "uniwill": "Uniwill / TongFang EC Kademeli Kontrol (/dev/tuxedo_io)",
-            "demo": "Demo Modu (Simülasyon)",
-        }.get(self.backend.interface, f"Bağlantı Hatası: {self.backend.error_msg}")
-        self.lbl_status = QLabel(iface_text)
+        self.lbl_status = QLabel("")
         self.lbl_status.setObjectName("Subtitle")
         title_box.addWidget(lbl_title)
         title_box.addWidget(self.lbl_status)
         header.addLayout(title_box)
         header.addStretch()
 
-        btn_silent = QPushButton("🔇 Tam Sessiz")
-        btn_silent.setObjectName("SilentBtn")
-        btn_silent.clicked.connect(lambda: self._apply_preset(0))
-        header.addWidget(btn_silent)
+        self.btn_silent_top = QPushButton()
+        self.btn_silent_top.setObjectName("SilentBtn")
+        self.btn_silent_top.clicked.connect(lambda: self._apply_preset(0))
+        header.addWidget(self.btn_silent_top)
 
-        btn_turbo = QPushButton("⚡ MAX %100")
-        btn_turbo.setObjectName("DangerBtn")
-        btn_turbo.clicked.connect(lambda: self._apply_preset(8))
-        header.addWidget(btn_turbo)
+        self.btn_turbo_top = QPushButton()
+        self.btn_turbo_top.setObjectName("DangerBtn")
+        self.btn_turbo_top.clicked.connect(lambda: self._apply_preset(8))
+        header.addWidget(self.btn_turbo_top)
+
+        self.btn_lang = QPushButton("EN")
+        self.btn_lang.setFixedWidth(44)
+        self.btn_lang.clicked.connect(self._toggle_lang)
+        header.addWidget(self.btn_lang)
         main_layout.addLayout(header)
 
         # Sensör kartları
         cards = QHBoxLayout()
         cards.setSpacing(10)
-        self.lbl_cpu_temp, self.lbl_fan_state = self._make_sensor_card(cards, "CPU Sıcaklık & Aktif Fan")
-        self.lbl_gpu_temp, self.lbl_fan_pct = self._make_sensor_card(cards, "GPU Sıcaklık & Seviye")
+        self.lbl_card_cpu_title, self.lbl_cpu_temp, self.lbl_fan_state = self._make_sensor_card(cards)
+        self.lbl_card_gpu_title, self.lbl_gpu_temp, self.lbl_fan_pct = self._make_sensor_card(cards)
         main_layout.addLayout(cards)
 
         # Mod butonları
         mode_row = QHBoxLayout()
         mode_row.setSpacing(8)
-        self.btn_mode_auto = QPushButton("Otomatik (BIOS)")
-        self.btn_mode_manual = QPushButton("Manuel Kademe")
-        self.btn_mode_curve = QPushButton("Özel Fan Eğrisi")
+        self.btn_mode_auto = QPushButton()
+        self.btn_mode_manual = QPushButton()
+        self.btn_mode_curve = QPushButton()
         for btn, m in (
             (self.btn_mode_auto, "auto"),
             (self.btn_mode_manual, "manual"),
@@ -774,30 +931,28 @@ class MonsterFanWindow(QMainWindow):
 
         # Sekmeler
         self.tabs = QTabWidget()
-        self.tabs.addTab(self._build_manual_tab(), "Manuel & Profiller")
-        self.tabs.addTab(self._build_curve_tab(), "Özel Fan Eğrisi")
+        self.tabs.addTab(self._build_manual_tab(), "")
+        self.tabs.addTab(self._build_curve_tab(), "")
         main_layout.addWidget(self.tabs)
 
         # Alt güvenlik satırı
         footer = QHBoxLayout()
-        self.chk_auto_exit = QCheckBox("Çıkışta BIOS Otomatik moda dön")
+        self.chk_auto_exit = QCheckBox()
         self.chk_auto_exit.setChecked(self.auto_on_exit)
         self.chk_auto_exit.toggled.connect(self._on_auto_exit_toggled)
         footer.addWidget(self.chk_auto_exit)
         footer.addStretch()
-        lbl_guard = QLabel(
-            f"Koruma: 0% modda ≥{SILENT_WAKE_TEMP_C}°C→K2 | ≥{EMERGENCY_TEMP_C}°C→MAX"
-        )
-        lbl_guard.setObjectName("Subtitle")
-        footer.addWidget(lbl_guard)
+        self.lbl_guard = QLabel()
+        self.lbl_guard.setObjectName("Subtitle")
+        footer.addWidget(self.lbl_guard)
         main_layout.addLayout(footer)
 
-    def _make_sensor_card(self, parent_layout: QHBoxLayout, title: str):
+    def _make_sensor_card(self, parent_layout: QHBoxLayout):
         card = QFrame()
         card.setObjectName("Card")
         lay = QVBoxLayout(card)
         lay.setContentsMargins(14, 12, 14, 12)
-        lbl_t = QLabel(title)
+        lbl_t = QLabel()
         lbl_t.setObjectName("Subtitle")
         lbl_temp = QLabel("-- °C")
         lbl_temp.setObjectName("BigMetric")
@@ -807,7 +962,7 @@ class MonsterFanWindow(QMainWindow):
         lay.addWidget(lbl_temp)
         lay.addWidget(lbl_sub)
         parent_layout.addWidget(card)
-        return lbl_temp, lbl_sub
+        return lbl_t, lbl_temp, lbl_sub
 
     def _build_manual_tab(self) -> QWidget:
         w = QWidget()
@@ -815,22 +970,19 @@ class MonsterFanWindow(QMainWindow):
         lay.setSpacing(14)
 
         preset_row = QHBoxLayout()
-        for label, step in (
-            ("🔇 Kapalı", 0),
-            ("Sessiz (K2)", 2),
-            ("Dengeli (K4)", 4),
-            ("Oyun (K6)", 6),
-            ("Turbo (MAX)", 8),
-        ):
+        self.preset_buttons: list[QPushButton] = []
+        for label, step in self._tr("presets"):
             b = QPushButton(label)
             b.clicked.connect(lambda _, s=step: self._apply_preset(s))
             preset_row.addWidget(b)
+            self.preset_buttons.append(b)
         lay.addLayout(preset_row)
 
         head = QHBoxLayout()
-        head.addWidget(QLabel("Fan Kademesi (tıkla veya sürükleyip bırak)"))
+        self.lbl_slider_head = QLabel()
+        head.addWidget(self.lbl_slider_head)
         head.addStretch()
-        self.lbl_step_val = QLabel(STEP_LABELS[self.manual_step])
+        self.lbl_step_val = QLabel()
         self.lbl_step_val.setStyleSheet("color: #00d4aa; font-weight: 700;")
         head.addWidget(self.lbl_step_val)
         lay.addLayout(head)
@@ -844,7 +996,6 @@ class MonsterFanWindow(QMainWindow):
         self.slider_step.stepCommitted.connect(self._apply_preset)
         lay.addWidget(self.slider_step)
 
-        # Her kademeye tek tıkla geçilebilen buton şeridi
         ticks_row = QHBoxLayout()
         ticks_row.setSpacing(4)
         self.step_buttons: dict[int, QPushButton] = {}
@@ -869,9 +1020,12 @@ class MonsterFanWindow(QMainWindow):
         lay.addWidget(self.graph)
 
         grid = QGridLayout()
-        grid.addWidget(QLabel("Nokta"), 0, 0)
-        grid.addWidget(QLabel("Sıcaklık (°C)"), 0, 1)
-        grid.addWidget(QLabel("Fan Kademesi (0=Kapalı, 8=MAX)"), 0, 2)
+        self.lbl_col_point = QLabel()
+        self.lbl_col_temp = QLabel()
+        self.lbl_col_step = QLabel()
+        grid.addWidget(self.lbl_col_point, 0, 0)
+        grid.addWidget(self.lbl_col_temp, 0, 1)
+        grid.addWidget(self.lbl_col_step, 0, 2)
 
         self.curve_spinners: list[tuple[QSpinBox, QSpinBox]] = []
         for idx, pt in enumerate(self.curve_points):
@@ -882,7 +1036,6 @@ class MonsterFanWindow(QMainWindow):
             sp_t.setValue(int(pt["temp"]))
             sp_s = QSpinBox()
             sp_s.setRange(0, 8)
-            sp_s.setPrefix("Kademe ")
             sp_s.setValue(int(pt["step"]))
             sp_t.valueChanged.connect(self._on_curve_edited)
             sp_s.valueChanged.connect(self._on_curve_edited)
@@ -892,42 +1045,38 @@ class MonsterFanWindow(QMainWindow):
 
         lay.addLayout(grid)
 
-        btn_activate = QPushButton("Özel Fan Eğrisini Etkinleştir")
-        btn_activate.clicked.connect(lambda: self.set_mode("curve"))
-        lay.addWidget(btn_activate)
+        self.btn_curve_activate = QPushButton()
+        self.btn_curve_activate.clicked.connect(lambda: self.set_mode("curve"))
+        lay.addWidget(self.btn_curve_activate)
         return w
 
     def _build_tray(self):
         self.tray = QSystemTrayIcon(build_tray_icon(), self)
         menu = QMenu()
-        act_show = QAction("Pencereyi Göster", self)
-        act_show.triggered.connect(self._restore_window)
-        menu.addAction(act_show)
+        self.act_show = QAction(self)
+        self.act_show.triggered.connect(self._restore_window)
+        menu.addAction(self.act_show)
         menu.addSeparator()
 
-        act_auto = QAction("Otomatik (BIOS)", self)
-        act_auto.triggered.connect(lambda: self.set_mode("auto"))
-        menu.addAction(act_auto)
+        self.act_auto = QAction(self)
+        self.act_auto.triggered.connect(lambda: self.set_mode("auto"))
+        menu.addAction(self.act_auto)
 
-        for label, step in (
-            ("🔇 Tam Sessiz (Kapalı)", 0),
-            ("Sessiz (Kademe 2)", 2),
-            ("Dengeli (Kademe 4)", 4),
-            ("Oyun (Kademe 6)", 6),
-            ("⚡ MAX BOOST (%100)", 8),
-        ):
-            act = QAction(label, self)
+        self.tray_step_actions: dict[int, QAction] = {}
+        for step in (0, 2, 4, 6, 8):
+            act = QAction(self)
             act.triggered.connect(lambda _, s=step: self._apply_preset(s))
             menu.addAction(act)
+            self.tray_step_actions[step] = act
 
-        act_curve = QAction("Özel Fan Eğrisi", self)
-        act_curve.triggered.connect(lambda: self.set_mode("curve"))
-        menu.addAction(act_curve)
+        self.act_curve = QAction(self)
+        self.act_curve.triggered.connect(lambda: self.set_mode("curve"))
+        menu.addAction(self.act_curve)
 
         menu.addSeparator()
-        act_quit = QAction("Çıkış", self)
-        act_quit.triggered.connect(self._quit_app)
-        menu.addAction(act_quit)
+        self.act_quit = QAction(self)
+        self.act_quit.triggered.connect(self._quit_app)
+        menu.addAction(self.act_quit)
 
         self.tray.setContextMenu(menu)
         self.tray.activated.connect(self._on_tray_activated)
@@ -952,7 +1101,7 @@ class MonsterFanWindow(QMainWindow):
 
     def _on_step_preview(self, step: int):
         """Sürüklerken sadece etiketi günceller, EC'yi yormaz."""
-        self.lbl_step_val.setText(STEP_LABELS[step])
+        self.lbl_step_val.setText(self._step_label(step))
         for st, btn in self.step_buttons.items():
             btn.setChecked(st == step)
 
@@ -1017,18 +1166,18 @@ class MonsterFanWindow(QMainWindow):
         self.lbl_cpu_temp.setStyleSheet(
             f"font-size: 26px; font-weight: 700; color: {self._temp_color(t1)};"
         )
-        self.lbl_fan_state.setText(STEP_LABELS[cur_step])
+        self.lbl_fan_state.setText(self._step_label(cur_step))
 
         self.lbl_gpu_temp.setText(f"{t2} °C" if t2 > 0 else "-- °C")
         self.lbl_gpu_temp.setStyleSheet(
             f"font-size: 26px; font-weight: 700; color: {self._temp_color(t2)};"
         )
         if cur_step == -1:
-            self.lbl_fan_pct.setText("BIOS Otomatik")
+            self.lbl_fan_pct.setText(self._tr("bios_auto"))
         elif cur_step == 0:
-            self.lbl_fan_pct.setText("Fan Kapalı (%0)")
+            self.lbl_fan_pct.setText(self._tr("fan_off"))
         else:
-            self.lbl_fan_pct.setText(f"Yaklaşık %{cur_pct}")
+            self.lbl_fan_pct.setText(self._tr("approx_pct").format(pct=cur_pct))
 
         max_temp = max(t1, t2)
 
@@ -1057,7 +1206,7 @@ class MonsterFanWindow(QMainWindow):
 
         self.graph.update_data(self.curve_points, max_temp, cur_step)
         self.tray.setToolTip(
-            f"MonsterFan ({STEP_LABELS[cur_step]})\nCPU: {t1}°C | GPU: {t2}°C"
+            f"MonsterFan ({self._step_label(cur_step)})\nCPU: {t1}°C | GPU: {t2}°C"
         )
 
     def closeEvent(self, event):
