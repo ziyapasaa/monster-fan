@@ -1,6 +1,10 @@
 # MonsterFan
 [English](README_en.md)
 
+<img width="593" height="764" alt="image" src="https://github.com/user-attachments/assets/e7af3665-e910-414a-bb6c-83d90e76d3dd" />
+
+
+
 CachyOS / Arch Linux üzerinde **Monster Abra A5 V13.4** ve aynı **TongFang (Uniwill)** kasayı kullanan laptoplar için yazdığım hafif PyQt6 fan kontrol uygulaması.
 
 Monster'ın kontrol merkezi Linux'ta olmadığı için Tuxedo sürücülerini kurduğumda iki sorunla karşılaştım: arka planda çalışan `tccd` servisi fan ayarını sürekli eziyordu, doğrudan hız yazdığımda ise eski nesil TongFang EC fanı direkt `%100` boost moduna kilitliyordu. Sürücünün kaynak koduna bakıp `/dev/tuxedo_io` içindeki `W_UW_MODE` (`0x0751`) kaydı üzerinden kademeli kontrolü bulunca kendi işimi görecek sade bir arayüz yazdım.
